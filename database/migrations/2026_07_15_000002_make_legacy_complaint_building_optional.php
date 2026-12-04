@@ -7,6 +7,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (DB::getDriverName() !== 'mysql' && DB::getDriverName() !== 'mariadb') {
+            return;
+        }
+
         $legacyColumn = DB::selectOne(
             "SELECT COUNT(*) AS aggregate FROM information_schema.COLUMNS
              WHERE TABLE_SCHEMA = DATABASE()

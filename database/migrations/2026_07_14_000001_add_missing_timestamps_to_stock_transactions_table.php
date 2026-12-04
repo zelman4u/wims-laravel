@@ -9,13 +9,15 @@ return new class extends Migration {
     {
         $columns = $this->columns();
 
-        if (! in_array('created_at', $columns, true)) {
-            DB::statement('ALTER TABLE stock_transactions ADD created_at TIMESTAMP NULL AFTER performed_by');
-        }
+        Schema::table('stock_transactions', function ($table) use ($columns) {
+            if (! in_array('created_at', $columns, true)) {
+                $table->timestamp('created_at')->nullable();
+            }
 
-        if (! in_array('updated_at', $columns, true)) {
-            DB::statement('ALTER TABLE stock_transactions ADD updated_at TIMESTAMP NULL AFTER created_at');
-        }
+            if (! in_array('updated_at', $columns, true)) {
+                $table->timestamp('updated_at')->nullable();
+            }
+        });
     }
 
     public function down(): void
@@ -33,9 +35,12 @@ return new class extends Migration {
 
     private function columns(): array
     {
-        return array_map(
-            fn ($column) => $column->Field,
-            DB::select('SHOW COLUMNS FROM stock_transactions')
-        );
+        $columns = [];
+
+        foreach (Schema::getColumnListing('stock_transactions') as $column) {
+            $columns[] = $column;
+        }
+
+        return $columns;
     }
 };
