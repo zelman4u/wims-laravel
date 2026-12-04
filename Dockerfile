@@ -41,4 +41,4 @@ RUN sed -i 's|/var/www/html|/var/www/html/public|g' /etc/apache2/sites-available
     && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R ug+rw storage bootstrap/cache
 
-CMD php artisan migrate --force && php artisan optimize && apache2-foreground
+CMD php artisan migrate --force --seed && php artisan optimize && apache2-foreground
